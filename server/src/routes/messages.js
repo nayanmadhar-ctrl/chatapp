@@ -8,8 +8,8 @@ const router = express.Router();
 
 async function ensureFriends(meId, otherId) {
   const me = await User.findById(meId).select('friends');
-  if (!me) return false;
-  return me.friends.some((id) => id.equals(otherId));
+  if (!me || !Array.isArray(me.friends)) return false;
+  return me.friends.some((id) => id && id.equals(otherId));
 }
 
 router.get('/:userId', authRequired, attachUser, async (req, res) => {

@@ -8,7 +8,8 @@ import { authRequired, attachUser } from '../middleware/auth.js';
 const router = express.Router();
 
 function areFriends(user, otherId) {
-  return user.friends.some((id) => id.equals(otherId));
+  if (!user || !Array.isArray(user.friends)) return false;
+  return user.friends.some((id) => id && id.equals(otherId));
 }
 
 router.post('/request/:userId', authRequired, attachUser, async (req, res) => {
@@ -121,7 +122,7 @@ router.get('/requests/incoming', authRequired, attachUser, async (req, res) => {
 router.get('/list', authRequired, attachUser, async (req, res) => {
   try {
     const user = await User.findById(req.userId).populate('friends', 'username profilePicture');
-    res.json({ friends: user.friends });
+    res.json({ friends: user?.friends || [] });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'Failed to load friends' });

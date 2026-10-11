@@ -1,16 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import client, { setAuthToken } from '../api/client.js';
+import client, { setAuthToken, STORAGE_KEY, USER_KEY } from '../api/client.js';
 
 const AuthContext = createContext(null);
-const STORAGE_KEY = 'instaclone_token';
-const USER_KEY = 'instaclone_user';
 
 export function AuthProvider({ children }) {
-  const [token, setTokenState] = useState(() => localStorage.getItem(STORAGE_KEY));
+  const [token, setTokenState] = useState(() => {
+    const t = localStorage.getItem(STORAGE_KEY);
+    return t && t !== 'undefined' && t !== 'null' ? t : null;
+  });
   const [user, setUser] = useState(() => {
     try {
       const cached = localStorage.getItem(USER_KEY);
-      return cached ? JSON.parse(cached) : null;
+      return cached && cached !== 'undefined' && cached !== 'null' ? JSON.parse(cached) : null;
     } catch {
       return null;
     }
@@ -33,6 +34,16 @@ export function AuthProvider({ children }) {
       setTokenState(null);
       setUser(null);
     }
+  }, []);
+
+  // Listen to 401 unauthorized events from client interceptor
+  useEffect(() => {
+    const handleLogout = () => {
+      setTokenState(null);
+      setUser(null);
+    };
+    window.addEventListener('auth:logout', handleLogout);
+    return () => window.removeEventListener('auth:logout', handleLogout);
   }, []);
 
   useEffect(() => {

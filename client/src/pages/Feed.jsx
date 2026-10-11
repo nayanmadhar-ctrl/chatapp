@@ -79,8 +79,26 @@ export default function Feed() {
 
       {/* Feed Posts Section */}
       {error && (
-        <div className="card" style={{ padding: '16px', color: 'var(--error)', marginBottom: '16px' }}>
-          {error}
+        <div
+          className="card"
+          style={{
+            padding: '16px',
+            color: 'var(--error)',
+            marginBottom: '16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+          }}
+        >
+          <span>{error}</span>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={loadFeed}
+          >
+            Retry
+          </button>
         </div>
       )}
 

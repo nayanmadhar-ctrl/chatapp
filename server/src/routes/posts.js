@@ -36,14 +36,15 @@ router.post('/', authRequired, attachUser, uploadPostMedia.single('media'), asyn
 
 router.get('/feed', authRequired, attachUser, async (req, res) => {
   try {
-    const friendIds = [...req.user.friends.map((id) => id.toString()), req.userId.toString()];
+    const userFriends = Array.isArray(req.user?.friends) ? req.user.friends : [];
+    const friendIds = [...userFriends.map((id) => id.toString()), req.userId.toString()];
     const posts = await Post.find({ author: { $in: friendIds } })
       .sort({ createdAt: -1 })
       .limit(50)
       .populate('author', 'username profilePicture')
       .populate('likes', 'username profilePicture')
       .populate('comments.user', 'username profilePicture');
-    res.json({ posts });
+    res.json({ posts: posts || [] });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'Failed to load feed' });

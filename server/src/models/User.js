@@ -9,7 +9,10 @@ const userSchema = new mongoose.Schema(
     passwordResetExpires: { type: Date, select: false },
     profilePicture: { type: String, default: '' },
     bio: { type: String, default: '' },
-    friends: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    friends: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+      default: [],
+    },
   },
   { timestamps: true }
 );

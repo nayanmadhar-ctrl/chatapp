@@ -32,7 +32,7 @@ router.get('/search', authRequired, attachUser, async (req, res) => {
         username: u.username,
         email: u.email,
         profilePicture: u.profilePicture,
-        isFriend: u.friends.some((id) => id.equals(req.userId)),
+        isFriend: Array.isArray(u.friends) ? u.friends.some((id) => id && id.equals(req.userId)) : false,
         requested: requestedIds.has(u._id.toString()),
       })),
     });
@@ -44,7 +44,8 @@ router.get('/search', authRequired, attachUser, async (req, res) => {
 
 router.get('/recommended', authRequired, attachUser, async (req, res) => {
   try {
-    const excludedIds = [req.user._id, ...(req.user.friends || [])];
+    const userFriends = Array.isArray(req.user?.friends) ? req.user.friends : [];
+    const excludedIds = [req.user._id, ...userFriends];
     const users = await User.aggregate([
       {
         $match: {
@@ -53,7 +54,7 @@ router.get('/recommended', authRequired, attachUser, async (req, res) => {
       },
       {
         $addFields: {
-          friendsCount: { $size: '$friends' },
+          friendsCount: { $size: { $ifNull: ['$friends', []] } },
         },
       },
       {
