@@ -24,17 +24,18 @@ const app = express();
 const server = http.createServer(app);
 
 const allowedOrigins = process.env.CLIENT_ORIGIN
-  ? process.env.CLIENT_ORIGIN.split(',').map((o) => o.trim())
+  ? process.env.CLIENT_ORIGIN.split(',').map((o) => o.trim().replace(/\/+$/, ''))
   : ['http://localhost:5173', 'http://127.0.0.1:5173'];
 
 const corsOptions = {
   origin: (origin, callback) => {
     // allow requests with no origin (like mobile apps, curl, or same-origin)
-    if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+    const cleanOrigin = origin ? origin.replace(/\/+$/, '') : origin;
+    if (!cleanOrigin || allowedOrigins.includes('*') || allowedOrigins.includes(cleanOrigin)) {
       return callback(null, true);
     }
     // allow Vercel preview deployments if main vercel domain is listed
-    if (allowedOrigins.some((o) => o.includes('vercel.app')) && origin.endsWith('.vercel.app')) {
+    if (allowedOrigins.some((o) => o.includes('vercel.app')) && cleanOrigin.endsWith('.vercel.app')) {
       return callback(null, true);
     }
     return callback(null, true); // fallback allow for smooth setup
@@ -62,6 +63,15 @@ app.use('/api/messages', messagesRoutes);
 app.use('/api/notifications', notificationsRoutes);
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
+
+// Global error handler returning clean JSON responses
+app.use((err, _req, res, _next) => {
+  console.error('Unhandled server error:', err);
+  const status = err.status || err.statusCode || 500;
+  res.status(status).json({
+    error: err.message || 'Internal server error',
+  });
+});
 
 setupSocket(io);
 

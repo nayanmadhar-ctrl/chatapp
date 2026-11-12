@@ -90,9 +90,7 @@ export default function Profile({ self }) {
         formData.append('profilePicture', pictureFile);
       }
 
-      await client.patch('/api/auth/me', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      await client.patch('/api/auth/me', formData);
 
       if (self) {
         await refreshUser?.();

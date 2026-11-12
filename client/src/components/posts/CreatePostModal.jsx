@@ -26,7 +26,9 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
       setMediaType(null);
       return;
     }
-    const type = file.type.startsWith('video/') ? 'video' : 'image';
+    const ext = file.name ? file.name.substring(file.name.lastIndexOf('.')).toLowerCase() : '';
+    const isVideo = (file.type && file.type.startsWith('video/')) || ['.mp4', '.mov', '.webm', '.avi', '.mkv', '.m4v', '.ogv'].includes(ext);
+    const type = isVideo ? 'video' : 'image';
     setMediaType(type);
     const objectUrl = URL.createObjectURL(file);
     setPreview(objectUrl);
@@ -60,14 +62,15 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
       fd.append('media', file);
       fd.append('caption', caption);
 
-      const { data } = await client.post('/api/posts', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const { data } = await client.post('/api/posts', fd);
 
       onPostCreated(data.post);
       handleClose();
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to publish post. Try again.');
+      const msg = typeof err.response?.data?.error === 'string'
+        ? err.response.data.error
+        : (err.message || 'Failed to publish post. Try again.');
+      setError(msg);
     } finally {
       setPosting(false);
     }

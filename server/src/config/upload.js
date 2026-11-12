@@ -20,18 +20,32 @@ const storage = (subfolder) =>
     },
   });
 
+export const VIDEO_EXTENSIONS = ['.mp4', '.mov', '.webm', '.avi', '.mkv', '.m4v', '.ogv', '.3gp'];
+export const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg', '.heic', '.heif'];
+
 const imageVideoFilter = (_req, file, cb) => {
-  const ok =
-    file.mimetype.startsWith('image/') ||
-    file.mimetype.startsWith('video/');
-  cb(null, ok);
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  const isImage = (file.mimetype && file.mimetype.startsWith('image/')) || IMAGE_EXTENSIONS.includes(ext);
+  const isVideo = (file.mimetype && file.mimetype.startsWith('video/')) || VIDEO_EXTENSIONS.includes(ext);
+
+  if (isImage || isVideo) {
+    cb(null, true);
+  } else {
+    cb(new Error('Unsupported file format. Please upload an image or video file.'));
+  }
 };
 
 export const uploadAvatar = multer({
   storage: storage('avatars'),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    cb(null, file.mimetype.startsWith('image/'));
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const isImage = (file.mimetype && file.mimetype.startsWith('image/')) || IMAGE_EXTENSIONS.includes(ext);
+    if (isImage) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only image files are allowed for profile pictures.'));
+    }
   },
 });
 

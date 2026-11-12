@@ -77,9 +77,7 @@ export function AuthProvider({ children }) {
   }, [setToken]);
 
   const register = useCallback(async (formData) => {
-    const { data } = await client.post('/api/auth/register', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const { data } = await client.post('/api/auth/register', formData);
     setToken(data.token, data.user);
     return data;
   }, [setToken]);
